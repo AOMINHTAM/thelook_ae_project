@@ -1,0 +1,7 @@
+thelook_ae:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: 'D:/gehihi/AE/thelook_ae_project/warehouse.duckdb'
+      threads: 4
