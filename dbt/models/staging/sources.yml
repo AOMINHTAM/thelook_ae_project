@@ -1,0 +1,28 @@
+version: 2
+
+sources:
+  - name: raw  # Tên logic dùng trong SQL: {{ source('raw', 'orders') }}
+    schema: raw  # Đổi thành raw_data nếu trong DuckDB schema vật lý tên là raw_data
+    description: "Bronze layer containing 5 raw CSV tables from TheLook eCommerce (Sprint 1A scope)."
+    freshness:
+      warn_after: { count: 24, period: hour }
+      error_after: { count: 48, period: hour }
+    loaded_at_field: created_at
+
+    tables:
+      - name: orders
+        description: "Raw order header records capturing lifecycle statuses and fulfillment timestamps."
+
+      - name: order_items
+        description: "Raw order line-item records at SKU-in-order grain with actual sale prices."
+
+      - name: users
+        description: "Raw customer profile records including demographics, location, and traffic source."
+
+      - name: products
+        description: "Raw product catalog master data including SKU, brand, category, retail price, and cost."
+        freshness: null  # Tắt freshness vì bảng products không có cột created_at
+
+      - name: distribution_centers
+        description: "Raw warehouse locations across the US with geographic coordinates."
+        freshness: null  # Tắt freshness vì bảng distribution_centers không có cột created_at

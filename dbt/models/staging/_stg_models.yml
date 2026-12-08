@@ -1,0 +1,154 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: "Cleaned order header records standardized to UTC timestamps."
+    columns:
+      - name: order_id
+        description: "Primary key of the order."
+        data_tests:
+          - unique
+          - not_null
+      - name: user_id
+        description: "Foreign key to stg_users."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_users')
+                field: user_id
+      - name: status
+        description: "Order lifecycle status."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Complete', 'Shipped', 'Processing', 'Returned', 'Cancelled']
+      - name: gender
+        description: "Customer gender recorded on the order."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['F', 'M']
+      - name: num_of_item
+        description: "Number of line items in the order."
+        data_tests:
+          - not_null
+      - name: created_at_utc
+        description: "Order creation timestamp in UTC."
+        data_tests:
+          - not_null
+
+  - name: stg_order_items
+    description: "Cleaned order line-item records at SKU-in-order grain with UTC timestamps."
+    columns:
+      - name: order_item_id
+        description: "Primary key of the order line item."
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: "Foreign key to stg_orders."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: user_id
+        description: "Foreign key to stg_users."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_users')
+                field: user_id
+      - name: product_id
+        description: "Foreign key to stg_products."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+      - name: status
+        description: "Order item status."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Complete', 'Shipped', 'Processing', 'Returned', 'Cancelled']
+      - name: sale_price
+        description: "Actual sale price of the item."
+        data_tests:
+          - not_null
+      - name: created_at_utc
+        description: "Order item creation timestamp in UTC."
+        data_tests:
+          - not_null
+
+  - name: stg_users
+    description: "Cleaned customer master records with UTC signup timestamp."
+    columns:
+      - name: user_id
+        description: "Primary key of the user."
+        data_tests:
+          - unique
+          - not_null
+      - name: gender
+        description: "Customer gender."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['F', 'M']
+      - name: created_at_utc
+        description: "Customer signup timestamp in UTC."
+        data_tests:
+          - not_null
+
+  - name: stg_products
+    description: "Cleaned product catalog records (brand and product_name may be NULL before mart coalescing)."
+    columns:
+      - name: product_id
+        description: "Primary key of the product."
+        data_tests:
+          - unique
+          - not_null
+      - name: distribution_center_id
+        description: "Foreign key to stg_distribution_centers."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_distribution_centers')
+                field: distribution_center_id
+      - name: department
+        description: "Product department."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Men', 'Women']
+      - name: product_cost
+        description: "Standard product cost."
+        data_tests:
+          - not_null
+      - name: retail_price
+        description: "Product retail price."
+        data_tests:
+          - not_null
+
+  - name: stg_distribution_centers
+    description: "Cleaned fulfillment distribution centers."
+    columns:
+      - name: distribution_center_id
+        description: "Primary key of the distribution center."
+        data_tests:
+          - unique
+          - not_null
+      - name: distribution_center_name
+        description: "Name of the distribution center."
+        data_tests:
+          - not_null
