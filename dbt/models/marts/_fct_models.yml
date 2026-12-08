@@ -121,3 +121,91 @@ models:
       - name: has_timestamp_anomaly
         tests:
           - not_null
+
+  - name: fct_inventory_monthly
+    description: "Periodic snapshot fact table at (month_end_date_key, product_sk) grain tracking monthly flows and semi-additive ending inventory."
+    columns:
+      - name: inventory_month_sk
+        description: "Primary key at (month_end_date_key, product_sk) grain."
+        tests:
+          - unique
+          - not_null
+      - name: month_end_date_key
+        description: "Foreign key to dim_date for calendar month-end date."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: product_sk
+        description: "Foreign key to dim_products ('-1' for unknown)."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_sk
+      - name: units_received_in_month
+        description: "Additive count of inventory units received during the calendar month."
+        tests:
+          - not_null
+      - name: units_sold_in_month
+        description: "Additive count of inventory units sold during the calendar month."
+        tests:
+          - not_null
+      - name: on_hand_qty
+        description: "Semi-additive ending inventory unit balance at month-end. Do not SUM across months."
+        tests:
+          - not_null
+      - name: on_hand_cost_value
+        description: "Semi-additive ending inventory cost value at month-end. Do not SUM across months."
+        tests:
+          - not_null
+
+  - name: fct_web_events
+    description: "Factless fact table at 1 web event grain capturing clickstream journeys with zero-NULL foreign keys."
+    columns:
+      - name: event_id
+        description: "Primary key at 1 web event grain."
+        tests:
+          - unique
+          - not_null
+      - name: event_date_key
+        description: "Foreign key to dim_date for event date."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: user_sk
+        description: "Foreign key to dim_users ('-1' for guest/anonymous sessions)."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_users')
+                field: user_sk
+      - name: product_sk
+        description: "Foreign key to dim_products ('-1' for non-product page events)."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_sk
+      - name: event_context_sk
+        description: "Foreign key to dim_event_context ('-1' for unknown)."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_event_context')
+                field: event_context_sk
+      - name: session_id
+        tests:
+          - not_null
+      - name: event_count
+        tests:
+          - not_null

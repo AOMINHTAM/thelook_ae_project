@@ -152,3 +152,46 @@ models:
         description: "Name of the distribution center."
         data_tests:
           - not_null
+
+  - name: stg_events
+    description: "Cleaned web clickstream events at 1-1 grain with raw.events (nullable user_id preserved for guest sessions)."
+    columns:
+      - name: event_id
+        description: "Primary key for web events."
+        tests:
+          - unique
+          - not_null
+      - name: session_id
+        tests:
+          - not_null
+      - name: sequence_number
+        tests:
+          - not_null
+      - name: event_type
+        tests:
+          - not_null
+      - name: created_at_utc
+        tests:
+          - not_null
+
+  - name: stg_inventory_items
+    description: "Cleaned physical inventory items at 1-1 grain with raw.inventory_items, excluding denormalized product_* columns."
+    columns:
+      - name: inventory_item_id
+        description: "Primary key for physical inventory units."
+        tests:
+          - unique
+          - not_null
+      - name: product_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+      - name: unit_cost
+        tests:
+          - not_null
+      - name: created_at_utc
+        tests:
+          - not_null

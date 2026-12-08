@@ -4,7 +4,7 @@ with date_spine as (
         cast(
             unnest(
                 generate_series(
-                    date '2019-01-01',
+                    date '2018-01-01',
                     date '2026-12-31',
                     interval 1 day
                 )

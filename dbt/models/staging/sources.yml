@@ -26,3 +26,9 @@ sources:
       - name: distribution_centers
         description: "Raw warehouse locations across the US with geographic coordinates."
         freshness: null  # Tắt freshness vì bảng distribution_centers không có cột created_at
+      
+      - name: events
+        description: "Raw web clickstream event logs capturing session journeys, traffic sources, and page URIs."
+
+      - name: inventory_items
+        description: "Raw physical inventory unit records tracking warehouse receipt (created_at), sale (sold_at), and unit cost."

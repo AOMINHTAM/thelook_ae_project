@@ -54,3 +54,41 @@ models:
       - name: total_order_revenue
         tests:
           - not_null
+  - name: int_inventory_monthly
+    description: "Monthly inventory receipts, sales, and cumulative on-hand snapshot per product from its first active month."
+    columns:
+      - name: inventory_month_sk
+        description: "Surrogate key at (month_end_date, product_id) grain."
+        tests:
+          - unique
+          - not_null
+      - name: month_end_date
+        tests:
+          - not_null
+      - name: product_id
+        tests:
+          - not_null
+      - name: on_hand_qty
+        tests:
+          - not_null
+      - name: on_hand_cost_value
+        tests:
+          - not_null
+
+  - name: int_events_enriched
+    description: "Web clickstream events with validated product_id extracted from product page URIs and normalized context fields."
+    columns:
+      - name: event_id
+        description: "Primary key at 1 web event grain."
+        tests:
+          - unique
+          - not_null
+      - name: event_type
+        tests:
+          - not_null
+      - name: browser
+        tests:
+          - not_null
+      - name: traffic_source
+        tests:
+          - not_null

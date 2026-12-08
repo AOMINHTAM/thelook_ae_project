@@ -67,3 +67,20 @@ models:
       - name: distribution_center_name
         tests:
           - not_null
+  - name: dim_event_context
+    description: "Junk dimension consolidating low-cardinality web event attributes (event_type, browser, traffic_source) plus sentinel '-1'."
+    columns:
+      - name: event_context_sk
+        description: "Primary surrogate key for unique event context combinations."
+        tests:
+          - unique
+          - not_null
+      - name: event_type
+        tests:
+          - not_null
+      - name: browser
+        tests:
+          - not_null
+      - name: traffic_source
+        tests:
+          - not_null
