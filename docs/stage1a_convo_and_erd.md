@@ -14,7 +14,7 @@
 
 ### N — Needs (Câu hỏi nghiệp vụ cốt lõi)
 1. **Commercial / Finance Lead:**
-   * *Gross Revenue* (tổng đơn tạo ra) vs *Realized Net Revenue* (chỉ tính đơn `Complete` đã thực thu, loại trừ `Processing`, `Shipped`, `Cancelled`, `Returned`) và *Gross Margin* (`sale_price - product_cost`) đang phân bổ thế nào theo `category`, `brand` và quốc gia khách hàng?
+   * *Gross Revenue* (`sale_price`, tổng đơn tạo ra), *Booked Net Revenue* (`net_revenue`, loại trừ `Cancelled` và `Returned`, giữ `Complete` + `Shipped` + `Processing`), *Realized Revenue* (`realized_revenue`, chỉ tính đơn `Complete` đã hoàn tất) và *Gross Margin* (`sale_price - product_cost`) đang phân bổ thế nào theo `category`, `brand` và quốc gia khách hàng?
    * Tỷ lệ hoàn trả (`Returned`) và hủy đơn (`Cancelled`) đang tập trung ở nhóm sản phẩm hoặc trung tâm phân phối nào?
 2. **Operations / Supply Chain Manager:**
    * Thời gian xử lý qua từng chặng vòng đời đơn hàng (*Tạo đơn → Xuất kho → Giao hàng → Hoàn trả*) mất bao lâu, và điểm nghẽn đang nằm ở khâu nào?
@@ -30,12 +30,12 @@
 
 ```mermaid
 flowchart TD
-    NR["Realized Net Revenue (Complete only)"] --> GR["Gross Revenue (Tổng giá trị đơn tạo ra)"]
-    NR --> EX["Loại trừ Processing, Shipped, Cancelled, Returned"]
+    RR["Realized Revenue (Complete only)"] --> NR["Booked Net Revenue (Loại Cancelled, Returned)"]
+    NR --> GR["Gross Revenue (sale_price — Mọi trạng thái)"]
     GR --> VOL["Số lượng Item bán ra (Order Items)"]
     GR --> ASP["Giá bán mỗi Item (sale_price)"]
 
-    GM["Gross Margin (Lợi nhuận gộp)"] --> NR
+    GM["Gross Margin (Lợi nhuận gộp)"] --> GR
     GM --> COGS["Giá vốn hàng bán (product cost)"]
 
     LT["Order Fulfillment Lead Time"] --> S1["Thời gian xử lý kho: shipped_at - created_at"]
@@ -102,6 +102,8 @@ erDiagram
         float sale_price
         float product_cost
         float gross_margin
+        float net_revenue
+        float realized_revenue
         boolean is_completed
         boolean is_returned
         boolean is_cancelled

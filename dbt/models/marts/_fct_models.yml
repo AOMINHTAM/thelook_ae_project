@@ -51,7 +51,12 @@ models:
           - not_null
 
       - name: net_revenue
-        description: "Realized net revenue: sale_price when status is 'Complete', else 0 (excludes Processing, Shipped, Cancelled, and Returned)."
+        description: "Booked net revenue: sale_price when status is not Cancelled or Returned (includes Complete, Shipped, and Processing), else 0."
+        tests:
+          - not_null
+
+      - name: realized_revenue
+        description: "Realized revenue: sale_price when status is 'Complete', else 0."
         tests:
           - not_null
 

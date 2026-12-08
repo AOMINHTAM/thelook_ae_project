@@ -63,10 +63,17 @@ final as (
         oi.gross_margin,
         cast(
             case
-                when oi.is_completed then oi.sale_price
+                when not oi.is_cancelled and not oi.is_returned
+                    then oi.sale_price
                 else 0
             end as decimal(10, 2)
         ) as net_revenue,
+        cast(
+            case
+                when oi.is_completed then oi.sale_price
+                else 0
+            end as decimal(10, 2)
+        ) as realized_revenue,
 
         -- Timestamps
         oi.order_created_at_utc,
