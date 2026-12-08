@@ -1,0 +1,118 @@
+version: 2
+
+models:
+  - name: fct_order_items
+    description: "Transaction fact table at order line-item grain with financial measures and status flags."
+    columns:
+      - name: order_item_id
+        description: "Primary key at line-item grain."
+        tests:
+          - unique
+          - not_null
+
+      - name: order_id
+        description: "Degenerate dimension identifying the parent order."
+        tests:
+          - not_null
+
+      - name: user_sk
+        description: "Foreign key to dim_users ('-1' for unknown)."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_users')
+                field: user_sk
+
+      - name: product_sk
+        description: "Foreign key to dim_products ('-1' for unknown)."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_sk
+
+      - name: order_date_key
+        description: "Conformed FK to dim_date using stg_orders.created_at_utc (-1 for unknown)."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: sale_price
+        tests:
+          - not_null
+
+      - name: gross_margin
+        tests:
+          - not_null
+
+      - name: net_revenue
+        description: "Realized net revenue: sale_price when status is 'Complete', else 0 (excludes Processing, Shipped, Cancelled, and Returned)."
+        tests:
+          - not_null
+
+  - name: fct_order_fulfillment
+    description: "Accumulating snapshot fact table at order grain tracking fulfillment lifecycle and lead times."
+    columns:
+      - name: order_id
+        description: "Primary key at order header grain."
+        tests:
+          - unique
+          - not_null
+
+      - name: user_sk
+        description: "Foreign key to dim_users ('-1' for unknown)."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_users')
+                field: user_sk
+
+      - name: order_date_key
+        description: "Role-playing FK to dim_date for order created date."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: ship_date_key
+        description: "Role-playing FK to dim_date for order shipped date (-1 if not yet shipped)."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: delivered_date_key
+        description: "Role-playing FK to dim_date for order delivered date (-1 if not yet delivered)."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: returned_date_key
+        description: "Role-playing FK to dim_date for order returned date (-1 if not returned)."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: total_order_revenue
+        tests:
+          - not_null
+
+      - name: has_timestamp_anomaly
+        tests:
+          - not_null

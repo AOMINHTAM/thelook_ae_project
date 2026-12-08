@@ -1,0 +1,69 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: "Calendar date dimension (2019-01-01 to 2026-12-31) plus sentinel row (-1) for unknown/unoccurred dates."
+    columns:
+      - name: date_key
+        description: "Primary key in YYYYMMDD integer format (-1 for Unknown)."
+        tests:
+          - unique
+          - not_null
+      - name: month_name
+        tests:
+          - not_null
+      - name: day_name
+        tests:
+          - not_null
+      - name: is_weekend
+        tests:
+          - not_null
+
+  - name: dim_users
+    description: "Customer dimension with demographic groupings and sentinel row ('-1')."
+    columns:
+      - name: user_sk
+        description: "Surrogate key generated from MD5(user_id)."
+        tests:
+          - unique
+          - not_null
+      - name: user_id
+        description: "Natural key from raw.users (-1 for Unknown)."
+        tests:
+          - unique
+          - not_null
+      - name: age_group
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['<18', '18-24', '25-34', '35-49', '50+', 'Unknown']
+      - name: country
+        tests:
+          - not_null
+      - name: traffic_source
+        tests:
+          - not_null
+
+  - name: dim_products
+    description: "Product catalog dimension denormalized with distribution center names plus sentinel row ('-1')."
+    columns:
+      - name: product_sk
+        description: "Surrogate key generated from MD5(product_id)."
+        tests:
+          - unique
+          - not_null
+      - name: product_id
+        description: "Natural key from raw.products (-1 for Unknown)."
+        tests:
+          - unique
+          - not_null
+      - name: product_name
+        tests:
+          - not_null
+      - name: brand
+        tests:
+          - not_null
+      - name: distribution_center_name
+        tests:
+          - not_null

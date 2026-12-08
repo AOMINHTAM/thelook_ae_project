@@ -14,7 +14,7 @@
 
 ### N — Needs (Câu hỏi nghiệp vụ cốt lõi)
 1. **Commercial / Finance Lead:**
-   * *Gross Revenue* (tổng đơn tạo ra) vs *Net Revenue* (chỉ tính đơn `Complete`, loại trừ `Cancelled`/`Returned`) và *Gross Margin* (`sale_price - cost`) đang phân bổ thế nào theo `category`, `brand` và quốc gia khách hàng?
+   * *Gross Revenue* (tổng đơn tạo ra) vs *Realized Net Revenue* (chỉ tính đơn `Complete` đã thực thu, loại trừ `Processing`, `Shipped`, `Cancelled`, `Returned`) và *Gross Margin* (`sale_price - product_cost`) đang phân bổ thế nào theo `category`, `brand` và quốc gia khách hàng?
    * Tỷ lệ hoàn trả (`Returned`) và hủy đơn (`Cancelled`) đang tập trung ở nhóm sản phẩm hoặc trung tâm phân phối nào?
 2. **Operations / Supply Chain Manager:**
    * Thời gian xử lý qua từng chặng vòng đời đơn hàng (*Tạo đơn → Xuất kho → Giao hàng → Hoàn trả*) mất bao lâu, và điểm nghẽn đang nằm ở khâu nào?
@@ -30,8 +30,8 @@
 
 ```mermaid
 flowchart TD
-    NR["Net Revenue (Doanh thu thực)"] --> GR["Gross Revenue (Tổng giá trị đơn tạo ra)"]
-    NR --> EX["Loại trừ đơn Cancelled & Returned"]
+    NR["Realized Net Revenue (Complete only)"] --> GR["Gross Revenue (Tổng giá trị đơn tạo ra)"]
+    NR --> EX["Loại trừ Processing, Shipped, Cancelled, Returned"]
     GR --> VOL["Số lượng Item bán ra (Order Items)"]
     GR --> ASP["Giá bán mỗi Item (sale_price)"]
 
