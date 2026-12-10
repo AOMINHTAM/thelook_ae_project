@@ -3,5 +3,9 @@ thelook_ae:
   outputs:
     dev:
       type: duckdb
-      path: 'D:/gehihi/AE/thelook_ae_project/warehouse.duckdb'
+      path: "{{ env_var('DUCKDB_PATH', 'D:/gehihi/AE/thelook_ae_project/warehouse.duckdb') }}"
       threads: 4
+    ci:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_PATH', '/tmp/thelook_ci.duckdb') }}"
+      threads: 2
