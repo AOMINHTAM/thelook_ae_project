@@ -173,6 +173,16 @@ models:
       - name: created_at_utc
         tests:
           - not_null
+      - name: _batch_date
+        description: "Logical ingestion batch date assigned by simulate_batches.py."
+        tests:
+          - not_null
+      - name: _loaded_at
+        description: "Timestamp when the batch record landed in the landing schema."
+        tests:
+          - not_null
+      - name: _updated_at_utc
+        description: "Source record update watermark in UTC."
 
   - name: stg_inventory_items
     description: "Cleaned physical inventory items at 1-1 grain with raw.inventory_items, excluding denormalized product_* columns."
@@ -195,3 +205,4 @@ models:
       - name: created_at_utc
         tests:
           - not_null
+      

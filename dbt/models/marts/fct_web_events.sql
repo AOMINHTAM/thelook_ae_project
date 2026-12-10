@@ -1,3 +1,12 @@
+{{
+    config(
+        materialized='incremental',
+        incremental_strategy='delete+insert',
+        unique_key='event_id',
+        on_schema_change='sync_all_columns'
+    )
+}}
+
 with events_enriched as (
 
     select
@@ -9,8 +18,12 @@ with events_enriched as (
         event_type,
         browser,
         traffic_source,
-        created_at_utc
+        created_at_utc,
+        _batch_date
     from {{ ref('int_events_enriched') }}
+    {% if is_incremental() %}
+        where _batch_date = cast('{{ var("run_date") }}' as date)
+    {% endif %}
 
 ),
 
@@ -65,8 +78,9 @@ final as (
         -- Factless Fact Measure
         1 as event_count,
 
-        -- Timestamp
-        e.created_at_utc
+        -- Timestamps & Batch Audit
+        e.created_at_utc,
+        e._batch_date
 
     from events_enriched as e
     left join dim_users as u

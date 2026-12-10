@@ -209,3 +209,7 @@ models:
       - name: event_count
         tests:
           - not_null
+      - name: _batch_date
+        description: "Ingestion batch date used for incremental loading and late-arriving fact auditing."
+        tests:
+          - not_null

@@ -9,7 +9,8 @@ with events as (
         coalesce(browser, 'Unknown') as browser,
         coalesce(traffic_source, 'Unknown') as traffic_source,
         uri,
-        created_at_utc
+        created_at_utc,
+        _batch_date
     from {{ ref('stg_events') }}
 
 ),
@@ -31,7 +32,8 @@ parsed_events as (
                     as integer
                 )
         end as parsed_product_id,
-        created_at_utc
+        created_at_utc,
+        _batch_date
     from events
 
 ),
@@ -54,7 +56,8 @@ final as (
         e.event_type,
         e.browser,
         e.traffic_source,
-        e.created_at_utc
+        e.created_at_utc,
+        e._batch_date
     from parsed_events as e
     left join products as p
         on e.parsed_product_id = p.product_id

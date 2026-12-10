@@ -26,3 +26,5 @@ models:
     marts:
       +schema: marts
       +materialized: table
+vars:
+  run_date: "2024-01-14"

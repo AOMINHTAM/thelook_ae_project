@@ -1,6 +1,6 @@
 with source as (
 
-    select * from {{ source('raw', 'events') }}
+    select * from {{ source('landing', 'events') }}
 
 ),
 
@@ -18,7 +18,10 @@ renamed as (
         nullif(trim(cast(city as varchar)), '') as city,
         nullif(trim(cast(state as varchar)), '') as state,
         nullif(trim(cast(postal_code as varchar)), '') as postal_code,
-        timezone('UTC', created_at) as created_at_utc
+        timezone('UTC', created_at) as created_at_utc,
+        cast(_batch_date as date) as _batch_date,
+        _loaded_at,
+        _updated_at_utc
     from source
 
 )
