@@ -3,7 +3,7 @@
         materialized='incremental',
         incremental_strategy='delete+insert',
         unique_key='event_id',
-        on_schema_change='sync_all_columns'
+        on_schema_change='append_new_columns'
     )
 }}
 
@@ -67,7 +67,10 @@ final as (
             cast(strftime(e.created_at_utc, '%Y%m%d') as integer),
             -1
         ) as event_date_key,
-        coalesce(u.user_sk, '-1') as user_sk,
+        case
+            when e.user_id is null then '-1'
+            else coalesce(u.user_sk, '-2')
+        end as user_sk,
         coalesce(p.product_sk, '-1') as product_sk,
         coalesce(ec.event_context_sk, '-1') as event_context_sk,
 

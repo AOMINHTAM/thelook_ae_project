@@ -2,85 +2,220 @@ version: 2
 
 models:
   - name: dim_date
-    description: "Calendar date dimension (2019-01-01 to 2026-12-31) plus sentinel row (-1) for unknown/unoccurred dates."
+    description: "Calendar date dimension (2018-01-01 to 2026-12-31) plus sentinel row (-1) for unknown/unoccurred dates."
     columns:
       - name: date_key
         description: "Primary key in YYYYMMDD integer format (-1 for Unknown)."
-        tests:
+        data_tests:
           - unique
           - not_null
       - name: month_name
-        tests:
+        data_tests:
           - not_null
       - name: day_name
-        tests:
+        data_tests:
           - not_null
       - name: is_weekend
-        tests:
+        data_tests:
           - not_null
 
   - name: dim_users
-    description: "Customer dimension with demographic groupings and sentinel row ('-1')."
+    description: "Current customer dimension (1 row per user_id) with SCD Type 3 previous location, Late-Arriving Inferred Members, hashed PII, and dual sentinels ('-1', '-2')."
+    config:
+      contract:
+        enforced: true
     columns:
       - name: user_sk
-        description: "Surrogate key generated from MD5(user_id)."
-        tests:
+        data_type: varchar
+        description: "Primary surrogate key: MD5(user_id), '-1' (Guest), '-2' (Missing Registered)."
+        data_tests:
           - unique
           - not_null
       - name: user_id
-        description: "Natural key from raw.users (-1 for Unknown)."
-        tests:
+        data_type: bigint
+        description: "Natural key from landing.users (-1 Guest, -2 Missing Registered)."
+        data_tests:
           - unique
           - not_null
+      - name: first_name_hashed
+        data_type: varchar
+        description: "Salted SHA-256 hash of customer first name (NULL preserved)."
+      - name: last_name_hashed
+        data_type: varchar
+        description: "Salted SHA-256 hash of customer last name (NULL preserved)."
+      - name: email_hashed
+        data_type: varchar
+        description: "Salted SHA-256 hash of customer email (NULL preserved)."
+      - name: street_address_hashed
+        data_type: varchar
+        description: "Salted SHA-256 hash of customer street address (NULL preserved)."
+      - name: age
+        data_type: integer
+        description: "Customer age in years (NULL for inferred/sentinel rows)."
       - name: age_group
-        tests:
+        data_type: varchar
+        description: "Demographic age bucket."
+        data_tests:
           - not_null
           - accepted_values:
               arguments:
                 values: ['<18', '18-24', '25-34', '35-49', '50+', 'Unknown']
-      - name: country
-        tests:
+      - name: gender
+        data_type: varchar
+        description: "Customer gender ('F', 'M', or 'Unknown')."
+      - name: current_city
+        data_type: varchar
+        description: "Current customer city (SCD Type 3 current value)."
+        data_tests:
           - not_null
+      - name: previous_city
+        data_type: varchar
+        description: "Previous customer city before the latest SCD2 change (NULL if unchanged)."
+      - name: state
+        data_type: varchar
+        description: "Current customer state/province."
+      - name: postal_code
+        data_type: varchar
+        description: "Current customer postal code."
+      - name: current_country
+        data_type: varchar
+        description: "Current customer country (SCD Type 3 current value)."
+        data_tests:
+          - not_null
+      - name: previous_country
+        data_type: varchar
+        description: "Previous customer country before the latest SCD2 change (NULL if unchanged)."
       - name: traffic_source
-        tests:
+        data_type: varchar
+        description: "Customer acquisition traffic source."
+        data_tests:
+          - not_null
+      - name: created_at_utc
+        data_type: timestamp
+        description: "User account creation timestamp in UTC."
+      - name: is_inferred
+        data_type: boolean
+        description: "True for late-arriving inferred placeholder members created from events."
+        data_tests:
+          - not_null
+      - name: user_record_type
+        data_type: varchar
+        description: "Record classification distinguishing Registered, Inferred, Guest, and Missing Registered."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - 'Registered'
+                  - 'Inferred'
+                  - 'Guest / Anonymous'
+                  - 'Unknown / Missing Registered User'
+
+  - name: dim_users_history
+    description: "Full SCD Type 2 customer history dimension from users_snapshot plus sentinels ('-1', '-2'). Excludes inferred members."
+    data_tests:
+      - scd2_no_overlapping_intervals:
+          arguments:
+            entity_key: user_id
+            valid_from_col: dbt_valid_from
+            valid_to_col: dbt_valid_to
+      - scd2_single_current_row:
+          arguments:
+            entity_key: user_id
+            is_current_col: is_current
+    columns:
+      - name: user_history_sk
+        description: "Primary surrogate key per SCD2 version (MD5 of dbt_scd_id)."
+        data_tests:
+          - unique
+          - not_null
+      - name: user_sk
+        description: "Entity surrogate key (MD5 of user_id); non-unique across SCD2 versions."
+        data_tests:
+          - not_null
+      - name: user_id
+        description: "Natural key; non-unique across SCD2 versions."
+        data_tests:
+          - not_null
+      - name: dbt_valid_from
+        data_tests:
+          - not_null
+      - name: is_current
+        data_tests:
           - not_null
 
   - name: dim_products
     description: "Product catalog dimension denormalized with distribution center names plus sentinel row ('-1')."
+    config:
+      contract:
+        enforced: true
     columns:
       - name: product_sk
+        data_type: varchar
         description: "Surrogate key generated from MD5(product_id)."
-        tests:
+        data_tests:
           - unique
           - not_null
       - name: product_id
+        data_type: integer
         description: "Natural key from raw.products (-1 for Unknown)."
-        tests:
+        data_tests:
           - unique
           - not_null
+      - name: sku
+        data_type: varchar
+        description: "Product SKU code."
       - name: product_name
-        tests:
+        data_type: varchar
+        description: "Product display name (coalesced to 'Unknown' when NULL)."
+        data_tests:
           - not_null
       - name: brand
-        tests:
+        data_type: varchar
+        description: "Product brand (coalesced to 'Unknown' when NULL)."
+        data_tests:
           - not_null
+      - name: category
+        data_type: varchar
+        description: "Product category."
+      - name: department
+        data_type: varchar
+        description: "Product department ('Men', 'Women', or 'Unknown')."
+      - name: product_cost
+        data_type: decimal(10, 2)
+        description: "Standard unit product cost."
+      - name: retail_price
+        data_type: decimal(10, 2)
+        description: "Standard unit retail price."
+      - name: distribution_center_id
+        data_type: integer
+        description: "Distribution center identifier (-1 for Unknown)."
       - name: distribution_center_name
-        tests:
+        data_type: varchar
+        description: "Denormalized fulfillment distribution center name."
+        data_tests:
           - not_null
+
   - name: dim_event_context
-    description: "Junk dimension consolidating low-cardinality web event attributes (event_type, browser, traffic_source) plus sentinel '-1'."
+    description: "Junk dimension consolidating low-cardinality web event attributes plus sentinel '-1'."
+    config:
+      contract:
+        enforced: true
     columns:
       - name: event_context_sk
-        description: "Primary surrogate key for unique event context combinations."
-        tests:
+        data_type: varchar
+        data_tests:
           - unique
           - not_null
       - name: event_type
-        tests:
+        data_type: varchar
+        data_tests:
           - not_null
       - name: browser
-        tests:
+        data_type: varchar
+        data_tests:
           - not_null
       - name: traffic_source
-        tests:
+        data_type: varchar
+        data_tests:
           - not_null

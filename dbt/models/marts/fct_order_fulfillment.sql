@@ -41,7 +41,10 @@ final as (
         o.order_id,
 
         -- Foreign Keys (User + 4 Role-Playing Date Keys)
-        coalesce(u.user_sk, '-1') as user_sk,
+        case
+            when o.user_id is null then '-1'
+            else coalesce(u.user_sk, '-2')
+        end as user_sk,
         coalesce(
             cast(strftime(o.created_at_utc, '%Y%m%d') as integer),
             -1

@@ -65,7 +65,7 @@
 
 ### D9. Model Contracts (`contract: { enforced: true }`) & `on_schema_change`
 * **4 bảng Mart áp dụng `contract: { enforced: true }`:** `dim_users`, `dim_products`, `dim_event_context`, và `fct_web_events`.
-* **`on_schema_change` cho `fct_web_events`:** `sync_all_columns` (được bảo vệ bởi `contract: { enforced: true }` để chặn xóa/đổi kiểu cột ngoài ý muốn).
+* **`on_schema_change` cho `fct_web_events`:** `append_new_columns` (kết hợp `contract: { enforced: true }` để cho phép thêm cột mới đã khai báo trong contract nhưng chặn xóa/đổi kiểu cột ngoài ý muốn; `dbt-core` không cho phép `sync_all_columns` đi cùng `contract: enforced`).
 
 ### D10. Idempotency của `dbt snapshot` & Xử lý khi quá khứ sai
 * **Khi chạy lại (retry) nguyên vẹn Day 2 sau Day 3:** Nhờ `strategy = 'timestamp'`, mọi bản ghi Day 2 (`01-16`) đều không lớn hơn `dbt_valid_from` hiện hành (`01-16` hoặc `01-17`) nên `dbt snapshot` tự bỏ qua (**no-op, an toàn, không duplicate**).

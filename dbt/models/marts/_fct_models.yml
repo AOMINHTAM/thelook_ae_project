@@ -164,52 +164,65 @@ models:
           - not_null
 
   - name: fct_web_events
-    description: "Factless fact table at 1 web event grain capturing clickstream journeys with zero-NULL foreign keys."
+    description: "Incremental factless fact table at 1 web event grain with enforced model contract."
+    config:
+      contract:
+        enforced: true
     columns:
       - name: event_id
-        description: "Primary key at 1 web event grain."
-        tests:
+        data_type: bigint
+        data_tests:
           - unique
           - not_null
       - name: event_date_key
-        description: "Foreign key to dim_date for event date."
-        tests:
+        data_type: integer
+        data_tests:
           - not_null
           - relationships:
               arguments:
                 to: ref('dim_date')
                 field: date_key
       - name: user_sk
-        description: "Foreign key to dim_users ('-1' for guest/anonymous sessions)."
-        tests:
+        data_type: varchar
+        data_tests:
           - not_null
           - relationships:
               arguments:
                 to: ref('dim_users')
                 field: user_sk
       - name: product_sk
-        description: "Foreign key to dim_products ('-1' for non-product page events)."
-        tests:
+        data_type: varchar
+        data_tests:
           - not_null
           - relationships:
               arguments:
                 to: ref('dim_products')
                 field: product_sk
       - name: event_context_sk
-        description: "Foreign key to dim_event_context ('-1' for unknown)."
-        tests:
+        data_type: varchar
+        data_tests:
           - not_null
           - relationships:
               arguments:
                 to: ref('dim_event_context')
                 field: event_context_sk
       - name: session_id
-        tests:
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: sequence_number
+        data_type: integer
+        data_tests:
           - not_null
       - name: event_count
-        tests:
+        data_type: integer
+        data_tests:
+          - not_null
+      - name: created_at_utc
+        data_type: timestamp
+        data_tests:
           - not_null
       - name: _batch_date
-        description: "Ingestion batch date used for incremental loading and late-arriving fact auditing."
-        tests:
+        data_type: date
+        data_tests:
           - not_null

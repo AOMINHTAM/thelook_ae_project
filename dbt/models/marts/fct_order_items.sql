@@ -44,7 +44,10 @@ final as (
         oi.order_id,
 
         -- Foreign Keys (Zero NULL FK via sentinel '-1' / -1)
-        coalesce(u.user_sk, '-1') as user_sk,
+        case
+            when oi.user_id is null then '-1'
+            else coalesce(u.user_sk, '-2')
+        end as user_sk,
         coalesce(p.product_sk, '-1') as product_sk,
         coalesce(
             cast(strftime(oi.order_created_at_utc, '%Y%m%d') as integer),
